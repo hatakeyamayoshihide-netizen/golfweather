@@ -7,24 +7,20 @@ export type GolfCourse = {
   lon: number;
 };
 
+/** Kanto-region golf courses only (茨城・栃木・群馬・埼玉・千葉・東京・神奈川). */
 export const GOLF_COURSES: GolfCourse[] = [
-  { id: "sapporo-kokusai", name: "札幌国際カントリークラブ", prefecture: "北海道", lat: 43.0621, lon: 141.3544 },
-  { id: "otaru-cc", name: "小樽カントリー倶楽部", prefecture: "北海道", lat: 43.1907, lon: 141.0059 },
-  { id: "nasu-kokusai-cc", name: "那須国際カントリークラブ", prefecture: "栃木県", lat: 37.0, lon: 140.0167 },
   { id: "ishioka-gc", name: "石岡ゴルフ倶楽部", prefecture: "茨城県", lat: 36.1889, lon: 140.2864 },
+  { id: "toride-kokusai-gc", name: "取手国際ゴルフ倶楽部", prefecture: "茨城県", lat: 35.9167, lon: 140.05 },
+  { id: "nasu-kokusai-cc", name: "那須国際カントリークラブ", prefecture: "栃木県", lat: 37.0, lon: 140.0167 },
+  { id: "nikko-cc", name: "日光カンツリー倶楽部", prefecture: "栃木県", lat: 36.75, lon: 139.6167 },
+  { id: "maebashi-cc", name: "前橋カントリー倶楽部", prefecture: "群馬県", lat: 36.39, lon: 139.06 },
+  { id: "manza-gc", name: "万座ゴルフ倶楽部", prefecture: "群馬県", lat: 36.5833, lon: 138.5667 },
   { id: "otone-cc", name: "大利根カントリークラブ", prefecture: "埼玉県", lat: 36.1355, lon: 139.6013 },
   { id: "kasumigaseki-cc", name: "霞ヶ関カンツリー倶楽部", prefecture: "埼玉県", lat: 35.9251, lon: 139.4858 },
   { id: "chiba-cc", name: "千葉カントリー倶楽部", prefecture: "千葉県", lat: 35.9481, lon: 139.8756 },
+  { id: "taiheiyo-ichihara", name: "太平洋クラブ市原コース", prefecture: "千葉県", lat: 35.4667, lon: 140.1167 },
   { id: "tokyo-yomiuri-cc", name: "東京よみうりカントリークラブ", prefecture: "東京都", lat: 35.6383, lon: 139.5031 },
-  { id: "karuizawa-72", name: "軽井沢72ゴルフ", prefecture: "長野県", lat: 36.3487, lon: 138.6329 },
-  { id: "kawana-hotel-gc", name: "川奈ホテルゴルフコース", prefecture: "静岡県", lat: 34.9698, lon: 139.1147 },
-  { id: "taiheiyo-gotemba", name: "太平洋クラブ御殿場コース", prefecture: "静岡県", lat: 35.3061, lon: 138.935 },
-  { id: "nagoya-gc-wago", name: "名古屋ゴルフ倶楽部和合コース", prefecture: "愛知県", lat: 35.1815, lon: 136.9066 },
-  { id: "hirono-gc", name: "廣野ゴルフ倶楽部", prefecture: "兵庫県", lat: 34.8016, lon: 134.9906 },
-  { id: "rokko-kokusai-gc", name: "六甲国際ゴルフ倶楽部", prefecture: "兵庫県", lat: 34.77, lon: 135.23 },
-  { id: "hiroshima-cc", name: "広島カントリー倶楽部", prefecture: "広島県", lat: 34.3853, lon: 132.4553 },
-  { id: "fukuoka-raizan-gc", name: "福岡雷山ゴルフ倶楽部", prefecture: "福岡県", lat: 33.5622, lon: 130.1969 },
-  { id: "miyazaki-cc", name: "宮崎カントリークラブ", prefecture: "宮崎県", lat: 31.9111, lon: 131.4239 },
-  { id: "naha-gc", name: "那覇ゴルフ倶楽部", prefecture: "沖縄県", lat: 26.2124, lon: 127.6809 },
-  { id: "okinawa-cc", name: "沖縄カントリークラブ", prefecture: "沖縄県", lat: 26.3344, lon: 127.8056 },
+  { id: "wakasu-gl", name: "若洲ゴルフリンクス", prefecture: "東京都", lat: 35.6242, lon: 139.8478 },
+  { id: "sagami-cc", name: "相模カンツリー倶楽部", prefecture: "神奈川県", lat: 35.4333, lon: 139.3667 },
+  { id: "yokohama-cc", name: "横浜カントリークラブ", prefecture: "神奈川県", lat: 35.2833, lon: 139.6667 },
 ];

@@ -10,8 +10,10 @@ import {
   maxForecastDate,
   todayDate,
 } from "@/lib/weather";
+import { DEFAULT_SOURCE_IDS, WEATHER_SOURCES, WeatherSourceId } from "@/lib/weatherSources";
 import ForecastSummary from "./ForecastSummary";
-import ForecastTimeline from "./ForecastTimeline";
+import SourceForecastCard from "./SourceForecastCard";
+import SourceSelector from "./SourceSelector";
 
 const OUT_OF_RANGE_MESSAGE = "天気予報は本日から先の16日間のみ確認できます。日付を選び直してください。";
 const GENERIC_ERROR_MESSAGE = "天気予報の取得に失敗しました。時間をおいて再度お試しください。";
@@ -22,7 +24,8 @@ export default function GolfWeatherApp() {
 
   const [courseId, setCourseId] = useState(GOLF_COURSES[0].id);
   const [date, setDate] = useState(minDate);
-  const [forecast, setForecast] = useState<DaytimeForecast | null>(null);
+  const [selectedSourceIds, setSelectedSourceIds] = useState<WeatherSourceId[]>(DEFAULT_SOURCE_IDS);
+  const [forecasts, setForecasts] = useState<Record<WeatherSourceId, DaytimeForecast> | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -33,6 +36,16 @@ export default function GolfWeatherApp() {
 
   const isOutOfRange = date < minDate || date > maxDate;
 
+  const toggleSource = (id: WeatherSourceId) => {
+    setSelectedSourceIds((prev) => {
+      if (prev.includes(id)) {
+        if (prev.length === 1) return prev;
+        return prev.filter((s) => s !== id);
+      }
+      return [...prev, id];
+    });
+  };
+
   useEffect(() => {
     if (isOutOfRange) return;
 
@@ -40,13 +53,13 @@ export default function GolfWeatherApp() {
     const load = async () => {
       setStatus("loading");
       try {
-        const result = await fetchDaytimeForecast(course.lat, course.lon, date);
+        const result = await fetchDaytimeForecast(course.lat, course.lon, date, selectedSourceIds);
         if (cancelled) return;
-        setForecast(result);
+        setForecasts(result);
         setStatus("ready");
       } catch (error) {
         if (cancelled) return;
-        setForecast(null);
+        setForecasts(null);
         setErrorMessage(
           error instanceof ForecastRangeError ? error.message : GENERIC_ERROR_MESSAGE
         );
@@ -58,7 +71,17 @@ export default function GolfWeatherApp() {
     return () => {
       cancelled = true;
     };
-  }, [course, date, isOutOfRange]);
+  }, [course, date, selectedSourceIds, isOutOfRange]);
+
+  const orderedSelectedSources = WEATHER_SOURCES.filter((s) => selectedSourceIds.includes(s.id));
+
+  // `forecasts` can briefly lag behind `selectedSourceIds` (state updates aren't
+  // atomic across renders), so only treat it as ready once every currently
+  // selected source is actually present in it.
+  const readyForecasts =
+    status === "ready" && forecasts && selectedSourceIds.every((id) => forecasts[id])
+      ? forecasts
+      : null;
 
   return (
     <div className="w-full space-y-5">
@@ -103,15 +126,16 @@ export default function GolfWeatherApp() {
         </div>
       </div>
 
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-medium tracking-[0.2em] text-white/50 uppercase">
+          情報ソースを選択（複数選択可）
+        </span>
+        <SourceSelector sources={WEATHER_SOURCES} selected={selectedSourceIds} onToggle={toggleSource} />
+      </div>
+
       {isOutOfRange && (
         <div className="rounded-3xl border border-rose-400/20 bg-rose-500/[0.06] p-6 text-center text-sm text-rose-200 backdrop-blur-xl">
           {OUT_OF_RANGE_MESSAGE}
-        </div>
-      )}
-
-      {!isOutOfRange && status === "loading" && (
-        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-10 text-center text-sm text-white/50 backdrop-blur-xl">
-          天気予報を取得しています…
         </div>
       )}
 
@@ -121,14 +145,19 @@ export default function GolfWeatherApp() {
         </div>
       )}
 
-      {!isOutOfRange && status === "ready" && forecast && (
+      {!isOutOfRange && status !== "error" && !readyForecasts && (
+        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-10 text-center text-sm text-white/50 backdrop-blur-xl">
+          天気予報を取得しています…
+        </div>
+      )}
+
+      {!isOutOfRange && readyForecasts && (
         <>
-          <ForecastSummary course={course} dateLabel={formatJapaneseDate(date)} forecast={forecast} />
-          <div>
-            <p className="mb-2 text-xs font-medium tracking-[0.2em] text-white/50 uppercase">
-              日中の時間帯別予報
-            </p>
-            <ForecastTimeline slots={forecast.slots} />
+          <ForecastSummary course={course} dateLabel={formatJapaneseDate(date)} />
+          <div className="space-y-4">
+            {orderedSelectedSources.map((source) => (
+              <SourceForecastCard key={source.id} source={source} forecast={readyForecasts[source.id]} />
+            ))}
           </div>
         </>
       )}

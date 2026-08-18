@@ -17,7 +17,7 @@ export default function ForecastTimeline({ slots }: { slots: ForecastSlot[] }) {
               {Math.round(slot.temperature)}°
             </span>
             <span className="text-[10px] text-sky-300/80 sm:text-[11px]">
-              ☔ {slot.precipitationProbability}%
+              ☔ {slot.precipitationProbability === null ? "—" : `${slot.precipitationProbability}%`}
             </span>
             <span className="text-[10px] text-white/40 sm:text-[11px]">
               🌬 {Math.round(slot.windSpeed)}km/h
